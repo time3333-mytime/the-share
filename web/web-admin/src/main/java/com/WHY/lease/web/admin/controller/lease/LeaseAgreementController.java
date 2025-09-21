@@ -84,7 +84,7 @@ public class LeaseAgreementController {
             message.setSubject("关于您的房租");
             message.setText("尊敬的用户您好，您的房间,id为"+leaseAgreement.getRoomId()+"已经租出 房租已到账");
             message.setTo(byId.getPhone());
-            message.setFrom("yiling202410@163.com");
+            message.setFrom();//填你自己的
             sender.send(message);
         }
         return Result.ok();

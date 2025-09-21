@@ -50,7 +50,7 @@ public class LoginServiceImpl implements LoginService {
         message.setSubject("关于您的验证码");
         message.setText("尊敬的用户您好，您的验证码是"+code+"。将在十分钟后过期");
         message.setTo(phone);
-        message.setFrom("yiling202410@163.com");
+        message.setFrom();//填你自己的
         sender.send(message);
 
         redisTemplate.opsForValue().set(key,code,RedisConstant.APP_LOGIN_CODE_TTL_SEC, TimeUnit.SECONDS);
