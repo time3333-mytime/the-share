@@ -15,4 +15,6 @@ public interface LoginService {
     void change(String avatarUrl, Long userId);
 
     void changeName(String name, Long userId);
+
+    String loadLoginin(LoginVo loginVo);
 }

@@ -17,4 +17,5 @@ public interface MessageInfoService extends IService<MessageInfo> {
 
     void saveOrUpdateMessage(MessageOutVo message);
 
+    IPage<MessageOutVo> pageItem2(Page<MessageOutVo> messageItemVoPage, String keyword);
 }

@@ -8,4 +8,6 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 public interface TalkInfoMapper extends BaseMapper<talkInfo> {
     IPage<ContentInfoVo> getRead(Page<ContentInfoVo> talkInfoVoPage, Long id);
+
+    IPage<ContentInfoVo> getRead2(Page<ContentInfoVo> contentInfoVoPage, Long userId);
 }

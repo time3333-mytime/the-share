@@ -30,10 +30,23 @@ public class UserInfoController {
         LambdaQueryWrapper<UserInfo> lambdaQueryWrapper=new LambdaQueryWrapper<>();
         lambdaQueryWrapper.like(queryVo.getPhone()!=null,UserInfo::getPhone,queryVo.getPhone());
         lambdaQueryWrapper.eq(queryVo.getStatus()!=null,UserInfo::getStatus,queryVo.getStatus());
+        lambdaQueryWrapper.ne(UserInfo::getStatus,BaseStatus.LANDLORD_ENABLE);
+        lambdaQueryWrapper.ne(UserInfo::getStatus,BaseStatus.LANDLORD_DISABLE);
         Page<UserInfo> page1 = service.page(page, lambdaQueryWrapper);
         return Result.ok(page1);
     }
-
+    @Operation(summary = "分页查询用户信息")
+    @GetMapping("page2")
+    public Result<IPage<UserInfo>> pageUserInfo2(@RequestParam long current, @RequestParam long size, UserInfoQueryVo queryVo) {
+        Page<UserInfo> page = new Page<>(current,size);
+        LambdaQueryWrapper<UserInfo> lambdaQueryWrapper=new LambdaQueryWrapper<>();
+        lambdaQueryWrapper.like(queryVo.getPhone()!=null,UserInfo::getPhone,queryVo.getPhone());
+        lambdaQueryWrapper.eq(queryVo.getStatus()!=null,UserInfo::getStatus,queryVo.getStatus());
+        lambdaQueryWrapper.ne(UserInfo::getStatus,BaseStatus.DISABLE);
+        lambdaQueryWrapper.ne(UserInfo::getStatus,BaseStatus.ENABLE);
+        Page<UserInfo> page1 = service.page(page, lambdaQueryWrapper);
+        return Result.ok(page1);
+    }
     @Operation(summary = "根据用户id更新账号状态")
     @PostMapping("updateStatusById")
     public Result updateStatusById(@RequestParam Long id, @RequestParam BaseStatus status) {

@@ -34,6 +34,12 @@ public class LoginController {
         String token=service.loginin(loginVo);
         return Result.ok(token);
     }
+    @PostMapping("load/login")
+    @Operation(summary = "登录")
+    public Result<String> loadLogin(@RequestBody LoginVo loginVo) {
+        String token=service.loadLoginin(loginVo);
+        return Result.ok(token);
+    }
 
     @GetMapping("info")
     @Operation(summary = "获取登录用户信息")

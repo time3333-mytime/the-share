@@ -73,10 +73,21 @@ public class InformationController {
     @Operation(summary = "加好友申请")
     @PostMapping("saveOrUpdate")
     public Result saveOrUpdate(@RequestBody InformationVo informationVo) {
-        service.saveOrUpdateFriend(informationVo);
+        service.saveOrUpdateFriend(informationVo,0);
         return Result.ok();
     }
-
+    @Operation(summary = "房东特权")
+    @PostMapping("saveOrUpdate2")
+    public Result saveOrUpdate2(@RequestBody InformationVo informationVo) {
+        service.saveOrUpdateFriend(informationVo,1);
+        return Result.ok();
+    }
+    @Operation(summary = "租客特权")
+    @PostMapping("saveOrUpdate3")
+    public Result saveOrUpdate3(@RequestBody InformationVo informationVo) {
+        service.saveOrUpdateFriend2(informationVo,1);
+        return Result.ok();
+    }
     @Operation(summary = "根据用户id检索未读消息个数")
     @PostMapping("getNotRead")
     public Result<Integer> getNotRead() {

@@ -13,6 +13,8 @@ public class CorsConfig {
         CorsConfiguration config = new CorsConfiguration();
         // 允许的源，可根据实际情况修改
         config.addAllowedOrigin("http://localhost:5173");
+        config.addAllowedOrigin("http://localhost:5174");
+        config.addAllowedOrigin("http://localhost:5175");
         // 允许的方法，可根据实际情况添加其他方法
         config.addAllowedMethod("*");
         // 允许的请求头，可根据实际情况添加其他请求头

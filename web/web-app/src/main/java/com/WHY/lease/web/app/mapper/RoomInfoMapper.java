@@ -22,4 +22,6 @@ public interface RoomInfoMapper extends BaseMapper<RoomInfo> {
     BigDecimal selectMinRentByApartmentId(Long id);
 
     IPage<RoomItemVo> pageItemByApartmentId(Page<RoomItemVo> roomItemVoPage, Long id);
+
+    IPage<RoomItemVo> pageItem2(Page<RoomItemVo> roomItemVoPage, Long userId);
 }

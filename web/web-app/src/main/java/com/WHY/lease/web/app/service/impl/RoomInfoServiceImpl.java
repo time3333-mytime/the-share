@@ -3,17 +3,18 @@ package com.WHY.lease.web.app.service.impl;
 import com.WHY.lease.common.login.LoginUserHolder;
 import com.WHY.lease.model.entity.*;
 import com.WHY.lease.model.enums.ItemType;
+import com.WHY.lease.model.enums.LeaseStatus;
 import com.WHY.lease.web.app.mapper.*;
+import com.WHY.lease.web.app.service.*;
 import com.WHY.lease.web.app.vo.apartment.ApartmentItemVo;
 import com.WHY.lease.web.app.vo.attr.AttrValueVo;
 import com.WHY.lease.web.app.vo.fee.FeeValueVo;
 import com.WHY.lease.web.app.vo.graph.GraphVo;
+import com.WHY.lease.web.app.vo.message.TalkInfoVo;
 import com.WHY.lease.web.app.vo.room.RoomDetailVo;
 import com.WHY.lease.web.app.vo.room.RoomItemVo;
 import com.WHY.lease.web.app.vo.room.RoomQueryVo;
-import com.WHY.lease.web.app.service.ApartmentInfoService;
-import com.WHY.lease.web.app.service.BrowsingHistoryService;
-import com.WHY.lease.web.app.service.RoomInfoService;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -22,6 +23,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -44,6 +46,10 @@ public class RoomInfoServiceImpl extends ServiceImpl<RoomInfoMapper, RoomInfo>
     @Autowired
     private FacilityInfoMapper facilityInfoMapper;
     @Autowired
+    private TalkInfoMapper talkInfoMapper;
+    @Autowired
+    private UserInfoMapper userInfoMapper;
+    @Autowired
     private LabelInfoMapper labelInfoMapper;
     @Autowired
     private PaymentTypeMapper paymentTypeMapper;
@@ -53,13 +59,15 @@ public class RoomInfoServiceImpl extends ServiceImpl<RoomInfoMapper, RoomInfo>
     private FeeValueMapper feeValueMapper;
     @Autowired
     private ApartmentInfoService apartmentInfoService;
+    @Autowired
+    private LeaseAgreementService service;
 
     @Autowired
     private BrowsingHistoryService browsingHistoryService;
 
     @Override
     public IPage<RoomItemVo> pageItem(Page<RoomItemVo> roomItemVoPage, RoomQueryVo queryVo) {
-                return roomInfoMapper.pageItem(roomItemVoPage,queryVo);
+        return roomInfoMapper.pageItem(roomItemVoPage,queryVo);
     }
 
     @Override
@@ -106,6 +114,45 @@ public class RoomInfoServiceImpl extends ServiceImpl<RoomInfoMapper, RoomInfo>
     @Override
     public IPage<RoomItemVo> pageItemByApartmentId(Page<RoomItemVo> roomItemVoPage, Long id) {
         return roomInfoMapper.pageItemByApartmentId(roomItemVoPage,id);
+    }
+
+    @Override
+    public List<TalkInfoVo> getTalkDetailByid(Long id) {
+        LambdaUpdateWrapper<talkInfo> lambdaUpdateWrapper=new LambdaUpdateWrapper<>();
+        lambdaUpdateWrapper.eq(talkInfo::getMid,id);
+        List<talkInfo> list = talkInfoMapper.selectList(lambdaUpdateWrapper);
+        List<TalkInfoVo>List=new ArrayList<>();
+        for (talkInfo talkInfo : list) {
+            TalkInfoVo talkInfoVo=new TalkInfoVo();
+            BeanUtils.copyProperties(talkInfo,talkInfoVo);
+            java.util.List<GraphVo> graphVos = graphInfoMapper.selectListByItemTypeAndId(ItemType.CONTENT, talkInfo.getId());
+            talkInfoVo.setGraphVoList(graphVos);
+            talkInfoVo.setSendTime(talkInfo.getCreateTime());
+            UserInfo userInfo1=userInfoMapper.selectById(talkInfo.getSenduserid());
+            talkInfoVo.setUserInfo(userInfo1);
+            List.add(talkInfoVo);
+        }
+        return  List;
+    }
+
+    @Override
+    public IPage<RoomItemVo> pageItem2(Page<RoomItemVo> roomItemVoPage, Long userId) {
+        return roomInfoMapper.pageItem2(roomItemVoPage,userId);
+    }
+
+    @Override
+    public Boolean getIsOut(Long id) {
+        LambdaUpdateWrapper<LeaseAgreement> lambdaUpdateWrapper=new LambdaUpdateWrapper<>();
+        lambdaUpdateWrapper.eq(LeaseAgreement::getRoomId,id);
+        List<LeaseAgreement> list = service.list(lambdaUpdateWrapper);
+        if(list!=null&&!list.isEmpty()){
+            for(LeaseAgreement leaseAgreement:list){
+                if(leaseAgreement.getStatus()== LeaseStatus.SIGNED){
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 }
 

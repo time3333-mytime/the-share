@@ -14,6 +14,6 @@ public class WebMvcConfiguration implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(this.authenticationInterceptor).addPathPatterns("/app/**").excludePathPatterns("/app/login/**").excludePathPatterns("//talkingserver/**");
+        registry.addInterceptor(this.authenticationInterceptor).addPathPatterns("/app/**").excludePathPatterns("/app/login/**").excludePathPatterns("//talkingserver/**").excludePathPatterns("/app/load/login/**");
     }
 }

@@ -31,4 +31,7 @@ public class RoomInfo extends BaseEntity {
     @TableField(value = "is_release")
     private ReleaseStatus isRelease;
 
+    @Schema(description = "房主")
+    @TableField(value = "landlord_id")
+    private Long landlordId;
 }

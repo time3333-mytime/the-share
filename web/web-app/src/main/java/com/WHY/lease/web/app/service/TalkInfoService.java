@@ -11,4 +11,8 @@ public interface TalkInfoService extends IService<talkInfo> {
     void saveContent(TalkInfoVo talkInfoVo);
 
     IPage<ContentInfoVo> getRead(Page<ContentInfoVo> talkInfoVoPage, Long id);
+
+    void saveContent2(TalkInfoVo talkInfoVo);
+
+    IPage<ContentInfoVo> getRead2(Page<ContentInfoVo> contentInfoVoPage, Long userId);
 }

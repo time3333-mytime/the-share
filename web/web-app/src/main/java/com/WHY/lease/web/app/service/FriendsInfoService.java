@@ -18,7 +18,7 @@ public interface FriendsInfoService extends IService<FriendsInfo> {
 
     NewUserInfoVo getme(Long userId);
 
-    void saveOrUpdateFriend(InformationVo informationVo);
+    void saveOrUpdateFriend(InformationVo informationVo,Integer status);
 
     IPage<FindFriendsVo> pageItemgetFriends(Page<FindFriendsVo> friendsInfoVoPage, Long userId);
 
@@ -27,4 +27,6 @@ public interface FriendsInfoService extends IService<FriendsInfo> {
     void reject(Long firstId, Long userId);
 
     List<Long> getFriendsId(Long id);
+
+    void saveOrUpdateFriend2(InformationVo informationVo, int status);
 }

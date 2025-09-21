@@ -1,15 +1,19 @@
 package com.WHY.lease.web.app.service.impl;
 
 import com.WHY.lease.common.login.LoginUserHolder;
+import com.WHY.lease.model.entity.RoomInfo;
 import com.WHY.lease.model.entity.UserInfo;
 import com.WHY.lease.web.app.mapper.FriendsInfoMapper;
+import com.WHY.lease.web.app.mapper.RoomInfoMapper;
 import com.WHY.lease.web.app.service.FriendsInfoService;
+import com.WHY.lease.web.app.service.RoomInfoService;
 import com.WHY.lease.web.app.vo.infomation.FindFriendsVo;
 import com.WHY.lease.web.app.vo.infomation.FriendsInfoVo;
 import com.WHY.lease.model.entity.FriendsInfo;
 import com.WHY.lease.web.app.mapper.UserInfoMapper;
 import com.WHY.lease.web.app.vo.infomation.InformationVo;
 import com.WHY.lease.web.app.vo.user.NewUserInfoVo;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -25,6 +29,8 @@ public class FriendsInfoServiceImpl extends ServiceImpl<FriendsInfoMapper, Frien
     private FriendsInfoMapper mapper;
     @Autowired
     private UserInfoMapper userInfoMapper;
+    @Autowired
+    private RoomInfoMapper roomInfoMapper;
     @Override
     public IPage<FriendsInfoVo> pageItemFriends(Page<FriendsInfoVo> friendsInfoVoPage, Long userId) {
         return mapper.pageItemFriends(friendsInfoVoPage,userId);
@@ -45,8 +51,8 @@ public class FriendsInfoServiceImpl extends ServiceImpl<FriendsInfoMapper, Frien
     }
 
     @Override
-    public void saveOrUpdateFriend(InformationVo informationVo) {
-        FriendsInfo friendsInfo=new FriendsInfo(informationVo.getToId(),LoginUserHolder.getLoginUser().getUserId(),0);
+    public void saveOrUpdateFriend(InformationVo informationVo,Integer status) {
+        FriendsInfo friendsInfo=new FriendsInfo(informationVo.getToId(),LoginUserHolder.getLoginUser().getUserId(),status);
         mapper.insert(friendsInfo);
     }
 
@@ -68,5 +74,12 @@ public class FriendsInfoServiceImpl extends ServiceImpl<FriendsInfoMapper, Frien
     @Override
     public List<Long> getFriendsId(Long id) {
         return mapper.getFriendsId(id);
+    }
+
+    @Override
+    public void saveOrUpdateFriend2(InformationVo informationVo, int status) {
+        RoomInfo roomInfo = roomInfoMapper.selectById(informationVo.getToId());
+        FriendsInfo friendsInfo=new FriendsInfo(roomInfo.getLandlordId(),LoginUserHolder.getLoginUser().getUserId(),status);
+        mapper.insert(friendsInfo);
     }
 }

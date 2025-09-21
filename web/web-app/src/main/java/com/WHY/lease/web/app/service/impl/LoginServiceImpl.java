@@ -71,6 +71,7 @@ public class LoginServiceImpl implements LoginService {
 
         LambdaQueryWrapper<UserInfo> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(UserInfo::getPhone, loginVo.getPhone());
+        queryWrapper.eq(UserInfo::getStatus,BaseStatus.ENABLE);
         UserInfo userInfo = userInfoMapper.selectOne(queryWrapper);
 
         if(userInfo==null){
@@ -109,5 +110,37 @@ public class LoginServiceImpl implements LoginService {
     @Override
     public void changeName(String name, Long userId) {
         userInfoMapper.changeName(name,userId);
+    }
+
+    @Override
+    public String loadLoginin(LoginVo loginVo) {
+        if(loginVo.getPhone()==null)throw new LeaseException(ResultCodeEnum.APP_LOGIN_PHONE_EMPTY);
+
+        if(loginVo.getCode()==null)throw new LeaseException(ResultCodeEnum.APP_LOGIN_CODE_EMPTY);
+
+        String key= RedisConstant.APP_LOGIN_PREFIX+loginVo.getPhone();
+
+        String code = redisTemplate.opsForValue().get(key);
+        if(code==null)throw new LeaseException(ResultCodeEnum.APP_LOGIN_CODE_EXPIRED);
+
+        if(!code.equals(loginVo.getCode()))throw new LeaseException(ResultCodeEnum.APP_LOGIN_CODE_ERROR);
+
+        LambdaQueryWrapper<UserInfo> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(UserInfo::getPhone, loginVo.getPhone());
+        queryWrapper.eq(UserInfo::getStatus,BaseStatus.LANDLORD_ENABLE);
+        UserInfo userInfo = userInfoMapper.selectOne(queryWrapper);
+
+        if(userInfo==null){
+            userInfo=new UserInfo();
+            userInfo.setPhone(loginVo.getPhone());
+            userInfo.setStatus(BaseStatus.LANDLORD_ENABLE);
+            userInfo.setNickname("用户-"+loginVo.getPhone().substring(0,6));
+            userInfoMapper.insert(userInfo);
+        }
+        else{
+            if(userInfo.getStatus()==BaseStatus.LANDLORD_DISABLE) throw new LeaseException(ResultCodeEnum.ADMIN_ACCOUNT_DISABLED_ERROR);
+        }
+
+        return JwtUtil.createToken(userInfo.getId(),loginVo.getPhone());
     }
 }

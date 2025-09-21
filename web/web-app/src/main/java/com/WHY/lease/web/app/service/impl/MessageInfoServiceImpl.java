@@ -103,4 +103,9 @@ public class MessageInfoServiceImpl extends ServiceImpl<MessageInfoMapper, Messa
             graphInfoService.saveBatch(graphInfos);
         }
     }
+
+    @Override
+    public IPage<MessageOutVo> pageItem2(Page<MessageOutVo> messageItemVoPage, String keyword) {
+        return mapper.pageItem2(messageItemVoPage,keyword);
+    }
 }

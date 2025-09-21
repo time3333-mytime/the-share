@@ -2,17 +2,27 @@ package com.WHY.lease.web.admin.controller.lease;
 
 
 import com.WHY.lease.common.result.Result;
+import com.WHY.lease.model.entity.LandloadRoom;
 import com.WHY.lease.model.entity.LeaseAgreement;
+import com.WHY.lease.model.entity.UserInfo;
 import com.WHY.lease.model.enums.LeaseStatus;
+import com.WHY.lease.web.admin.mapper.LeaseAgreementMapper;
+import com.WHY.lease.web.admin.service.LandloadRoomService;
+import com.WHY.lease.web.admin.service.RoomInfoService;
+import com.WHY.lease.web.admin.service.UserInfoService;
 import com.WHY.lease.web.admin.vo.agreement.AgreementQueryVo;
 import com.WHY.lease.web.admin.vo.agreement.AgreementVo;
 import com.WHY.lease.web.admin.service.LeaseAgreementService;
+import com.WHY.lease.web.admin.vo.room.RoomDetailVo;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.mysql.cj.x.protobuf.MysqlxPrepare;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -20,10 +30,16 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/admin/agreement")
 public class LeaseAgreementController {
-
+    @Autowired
+    private JavaMailSender sender;
     @Autowired
     private LeaseAgreementService service;
-
+    @Autowired
+    private LeaseAgreementMapper mapper;
+    @Autowired
+    private RoomInfoService roomInfoService;
+    @Autowired
+    private UserInfoService userInfoService;
     @Operation(summary = "保存或修改租约信息")
     @PostMapping("saveOrUpdate")
     public Result saveOrUpdate(@RequestBody LeaseAgreement leaseAgreement) {
@@ -60,6 +76,17 @@ public class LeaseAgreementController {
         updateWrapper.eq(LeaseAgreement::getId, id);
         updateWrapper.set(LeaseAgreement::getStatus, status);
         service.update(updateWrapper);
+        LeaseAgreement leaseAgreement = mapper.selectById(id);
+        RoomDetailVo detailById = roomInfoService.getDetailById(leaseAgreement.getRoomId());
+        UserInfo byId = userInfoService.getById(detailById.getLandlordId());
+        if(status==LeaseStatus.SIGNED){
+            SimpleMailMessage message = new SimpleMailMessage();
+            message.setSubject("关于您的房租");
+            message.setText("尊敬的用户您好，您的房间,id为"+leaseAgreement.getRoomId()+"已经租出 房租已到账");
+            message.setTo(byId.getPhone());
+            message.setFrom("yiling202410@163.com");
+            sender.send(message);
+        }
         return Result.ok();
     }
 
